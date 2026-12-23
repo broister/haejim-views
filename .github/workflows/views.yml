@@ -1,0 +1,25 @@
+name: daily-views
+on:
+  schedule:
+    - cron: '37 19 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: daily-views
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: count
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 count.py
+      - name: save
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add snapshots.json ranking.json
+          git commit -m "daily views" || exit 0
+          git push
